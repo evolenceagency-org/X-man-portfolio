@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import {
-  AnimatePresence,
   motion,
   useMotionValue,
   useReducedMotion,
@@ -11,154 +10,156 @@ import {
   useTransform,
 } from "framer-motion";
 import AnimatedButton from "./AnimatedButton";
-import { projects } from "@/lib/projects";
-import abstractBackground from "../public2/ABSTRACT-BACKGROUND.jpeg";
-import heroPortrait from "../public2/HERO-PORTRAIT.jpeg";
+import heroPerson from "../public2/hero-person.png";
+
+const marqueeText = "DESIGN • DIGITAL • BRAND • STRATEGY •";
 
 export default function HeroLaptop() {
   const shouldReduceMotion = useReducedMotion();
-  const slides = projects.map((project) => ({
-    id: project.id,
-    title: project.title,
-    image: project.colorImage,
-  }));
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
-
-  const slideTransition = useMemo(
-    () =>
-      shouldReduceMotion
-        ? { duration: 0 }
-        : { duration: 0.9, ease: [0.16, 1, 0.3, 1] },
-    [shouldReduceMotion],
-  );
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const target = useRef({ x: 0.5, y: 0.5 });
+  const current = useRef({ x: 0.5, y: 0.5 });
+  const rafRef = useRef<number | null>(null);
 
   const tiltX = useMotionValue(0);
   const tiltY = useMotionValue(0);
-  const rotateX = useSpring(useTransform(tiltY, [-0.5, 0.5], [6, -6]), {
-    stiffness: 200,
-    damping: 26,
+  const rotateX = useSpring(useTransform(tiltY, [-0.5, 0.5], [5, -5]), {
+    stiffness: 120,
+    damping: 20,
   });
-  const rotateY = useSpring(useTransform(tiltX, [-0.5, 0.5], [-6, 6]), {
-    stiffness: 200,
-    damping: 26,
+  const rotateY = useSpring(useTransform(tiltX, [-0.5, 0.5], [-5, 5]), {
+    stiffness: 120,
+    damping: 20,
   });
 
   useEffect(() => {
-    if (isHovered || shouldReduceMotion) return;
-    const interval = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % slides.length);
-    }, 4000);
-    return () => clearInterval(interval);
-  }, [isHovered, slides.length, shouldReduceMotion]);
+    if (shouldReduceMotion) return;
+    const node = sectionRef.current;
+    if (!node) return;
+
+    const update = () => {
+      current.current.x += (target.current.x - current.current.x) * 0.08;
+      current.current.y += (target.current.y - current.current.y) * 0.08;
+      node.style.setProperty("--cursor-x", `${current.current.x * 100}%`);
+      node.style.setProperty("--cursor-y", `${current.current.y * 100}%`);
+      rafRef.current = requestAnimationFrame(update);
+    };
+
+    rafRef.current = requestAnimationFrame(update);
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, [shouldReduceMotion]);
 
   return (
-    <section className="relative overflow-hidden">
-      <div className="absolute inset-0 -z-10">
-        <Image
-          src={abstractBackground}
-          alt="Abstract background"
-          fill
-          className="object-cover opacity-30"
-          sizes="100vw"
-          priority
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-white/60 via-white/80 to-[#f3f3f3]" />
+    <section
+      ref={sectionRef}
+      onMouseMove={(event) => {
+        if (shouldReduceMotion) return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width;
+        const y = (event.clientY - rect.top) / rect.height;
+        target.current = { x, y };
+        tiltX.set(x - 0.5);
+        tiltY.set(y - 0.5);
+      }}
+      onMouseLeave={() => {
+        target.current = { x: 0.5, y: 0.5 };
+        tiltX.set(0);
+        tiltY.set(0);
+      }}
+      className="relative min-h-screen overflow-hidden"
+      style={
+        {
+          "--cursor-x": "50%",
+          "--cursor-y": "50%",
+        } as React.CSSProperties
+      }
+    >
+      <div className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute inset-0 bg-gradient-to-b from-white via-white to-[#f3f3f3]" />
+        <div className="absolute inset-0 opacity-[0.15] blur-[220px]">
+          <div className="absolute inset-0 bg-[radial-gradient(600px_circle_at_var(--cursor-x)_var(--cursor-y),rgba(17,17,17,0.18),transparent_60%)]" />
+        </div>
       </div>
 
-      <div className="mx-auto flex max-w-6xl flex-col items-center px-6 pb-24 pt-20 text-center">
-        <motion.div
-          className="relative w-full max-w-5xl"
-          animate={
-            shouldReduceMotion || isHovered ? { y: 0 } : { y: [-6, 6, -6] }
-          }
-          transition={
-            shouldReduceMotion
-              ? undefined
-              : { duration: 6, repeat: Infinity, ease: "easeInOut" }
-          }
-        >
-          <motion.div
-            className="relative mx-auto"
-            style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-            onPointerMove={(event) => {
-              if (shouldReduceMotion) return;
-              const rect = event.currentTarget.getBoundingClientRect();
-              const x = (event.clientX - rect.left) / rect.width - 0.5;
-              const y = (event.clientY - rect.top) / rect.height - 0.5;
-              tiltX.set(x);
-              tiltY.set(y);
-            }}
-            onPointerEnter={() => setIsHovered(true)}
-            onPointerLeave={() => {
-              setIsHovered(false);
-              tiltX.set(0);
-              tiltY.set(0);
-            }}
-          >
-            <div className="relative mx-auto aspect-[16/10] w-full overflow-hidden rounded-[32px] border border-black/10 bg-white shadow-[0_40px_120px_rgba(17,17,17,0.18)]">
-              <div className="absolute inset-3 overflow-hidden rounded-[24px] bg-black/95">
-                <div className="absolute left-1/2 top-3 h-1.5 w-14 -translate-x-1/2 rounded-full bg-white/10" />
-                <AnimatePresence mode="sync" initial={false}>
-                  <motion.div
-                    key={slides[activeIndex].id}
-                    className="absolute inset-0"
-                    initial={{ opacity: 0, x: 16 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -16 }}
-                    transition={slideTransition}
-                  >
-                    <Image
-                      src={slides[activeIndex].image}
-                      alt={slides[activeIndex].title}
-                      fill
-                      className="object-cover"
-                      sizes="(min-width: 1280px) 900px, (min-width: 1024px) 80vw, 95vw"
-                      priority={activeIndex === 0}
-                    />
-                  </motion.div>
-                </AnimatePresence>
-                <div className="absolute inset-0 bg-gradient-to-tr from-black/30 via-transparent to-white/10" />
-              </div>
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="marquee flex items-center gap-16 whitespace-nowrap text-[10vw] font-semibold uppercase tracking-[0.25em] text-black/10">
+          <span>{marqueeText}</span>
+          <span>{marqueeText}</span>
+          <span>{marqueeText}</span>
+        </div>
+      </div>
+
+      <div className="mx-auto flex min-h-screen max-w-6xl items-center px-6 py-20">
+        <div className="grid w-full items-center gap-12 lg:grid-cols-[1fr_auto_1fr]">
+          <div className="space-y-6">
+            <p className="text-xs font-semibold uppercase tracking-[0.4em] text-black/50">
+              Premium portfolio
+            </p>
+            <h1 className="text-4xl font-semibold tracking-tight text-black sm:text-5xl lg:text-6xl">
+              Designing refined digital identities for modern founders.
+            </h1>
+            <p className="text-lg text-black/60">
+              A minimalist studio practice focused on premium product launches,
+              editorial design systems, and visual narratives.
+            </p>
+            <div className="flex flex-wrap gap-4">
+              <AnimatedButton href="/portfolio">View Work</AnimatedButton>
+              <AnimatedButton href="/contact">Start a Project</AnimatedButton>
             </div>
-            <div className="mx-auto -mt-3 h-6 w-[70%] rounded-b-[28px] border border-black/10 bg-gradient-to-b from-white to-[#e7e7e7] shadow-[0_20px_50px_rgba(17,17,17,0.12)]" />
-          </motion.div>
-
-          <div className="pointer-events-none absolute -right-6 -top-8 hidden items-center gap-3 rounded-full border border-black/10 bg-white/80 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.35em] text-black/60 shadow-[0_16px_40px_rgba(17,17,17,0.12)] md:flex">
-            <Image
-              src={heroPortrait}
-              alt="Designer portrait"
-              width={36}
-              height={36}
-              className="rounded-full object-cover"
-              priority
-            />
-            Designer
           </div>
-        </motion.div>
 
-        <motion.div
-          className="mt-12 max-w-3xl"
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
-          animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
-          transition={
-            shouldReduceMotion
-              ? undefined
-              : { duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.2 }
-          }
-        >
-          <h1 className="text-4xl font-semibold tracking-tight text-black sm:text-5xl lg:text-6xl">
-            Designer Portfolio
-          </h1>
-          <p className="mt-4 text-lg text-black/60">
-            Image-forward product narratives and refined digital launches for modern
-            brands.
-          </p>
-          <div className="mt-8 flex justify-center">
-            <AnimatedButton href="/portfolio">View Work</AnimatedButton>
+          <div className="hidden h-64 w-px bg-black/10 lg:block" />
+
+          <div className="relative flex justify-center lg:justify-end">
+            <div className="absolute -bottom-6 h-32 w-72 rounded-full bg-black/20 blur-[120px] opacity-20" />
+            <motion.div
+              style={{ rotateX, rotateY }}
+              className="relative"
+            >
+              <motion.div
+                animate={
+                  shouldReduceMotion ? undefined : { y: [-10, 10, -10] }
+                }
+                transition={
+                  shouldReduceMotion
+                    ? undefined
+                    : { duration: 7, ease: "easeInOut", repeat: Infinity }
+                }
+                className="relative h-[420px] w-[320px] sm:h-[520px] sm:w-[380px] lg:h-[560px] lg:w-[420px]"
+              >
+                <Image
+                  src={heroPerson}
+                  alt="Hero portrait"
+                  fill
+                  className="object-contain"
+                  sizes="(min-width: 1024px) 420px, (min-width: 768px) 380px, 320px"
+                  priority
+                />
+                <motion.div
+                  className="pointer-events-none absolute inset-0"
+                  animate={
+                    shouldReduceMotion
+                      ? undefined
+                      : { x: ["-20%", "20%", "-20%"] }
+                  }
+                  transition={
+                    shouldReduceMotion
+                      ? undefined
+                      : { duration: 20, ease: "easeInOut", repeat: Infinity }
+                  }
+                  style={{
+                    background:
+                      "linear-gradient(110deg, transparent, rgba(255,255,255,0.06), transparent)",
+                  }}
+                />
+              </motion.div>
+            </motion.div>
           </div>
-        </motion.div>
+        </div>
       </div>
+
     </section>
   );
 }
