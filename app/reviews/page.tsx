@@ -47,12 +47,12 @@ export default function ReviewsPage() {
             className="group text-center"
             variants={shouldReduceMotion ? undefined : item}
           >
-            <div className="relative mx-auto h-40 w-40 overflow-hidden rounded-full border border-black/10 bg-white shadow-[0_12px_30px_rgba(17,17,17,0.06)] transition-all duration-500 group-hover:-translate-y-1 group-hover:shadow-[0_20px_50px_rgba(17,17,17,0.14)]">
+            <div className="relative mx-auto h-40 w-40 overflow-hidden rounded-full border border-black/10 bg-white shadow-[0_12px_30px_rgba(17,17,17,0.06)] transition-all duration-500 group-hover:-translate-y-1 group-hover:shadow-[0_20px_50px_rgba(17,17,17,0.14)] motion-reduce:transition-none motion-reduce:transform-none">
               <Image
                 src={review.image}
                 alt={`${review.name} portrait`}
                 fill
-                className="object-cover grayscale transition-all duration-500 group-hover:grayscale-0 group-hover:scale-[1.05]"
+                className="object-cover grayscale transition-all duration-500 group-hover:grayscale-0 group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:transform-none"
                 sizes="(min-width: 1280px) 160px, (min-width: 1024px) 140px, 160px"
               />
             </div>

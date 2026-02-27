@@ -26,10 +26,10 @@ export default function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-40 w-full border-b transition-all duration-300 ${
+      className={`sticky top-0 z-40 w-full border-b backdrop-blur transition-all duration-300 ${
         isScrolled
           ? "border-black/10 bg-white/90 shadow-[0_12px_30px_rgba(17,17,17,0.08)]"
-          : "border-transparent bg-white/40 backdrop-blur"
+          : "border-transparent bg-white/40"
       }`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">

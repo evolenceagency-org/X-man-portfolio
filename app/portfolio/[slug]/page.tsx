@@ -7,8 +7,11 @@ type PortfolioDetailProps = {
   params: Promise<{ slug: string }>;
 };
 
-export const dynamic = "force-dynamic";
-export const dynamicParams = true;
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return projects.map((project) => ({ slug: project.slug }));
+}
 
 export default async function PortfolioDetailPage({ params }: PortfolioDetailProps) {
   const { slug } = await params;

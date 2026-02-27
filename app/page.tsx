@@ -9,7 +9,7 @@ export default function Home() {
     <>
       <HeroLaptop />
 
-      <section className="mx-auto max-w-6xl px-6 pb-24">
+      <section className="mx-auto max-w-6xl px-6 pb-28">
         <SectionReveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.4em] text-black/50">
@@ -22,7 +22,7 @@ export default function Home() {
           <AnimatedButton href="/portfolio">View Portfolio</AnimatedButton>
         </SectionReveal>
 
-        <div className="mt-12 grid gap-10 lg:grid-cols-2">
+        <div className="mt-12 grid gap-12 lg:grid-cols-2">
           {projects.map((project, index) => (
             <SectionReveal key={project.id} delay={0.1 * index}>
               <ProjectCard {...project} />

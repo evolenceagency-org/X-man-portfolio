@@ -1,7 +1,7 @@
 "use client";
 
 import Image, { type StaticImageData } from "next/image";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import AnimatedButton from "./AnimatedButton";
 
 type ProjectCardProps = {
@@ -23,19 +23,21 @@ export default function ProjectCard({
   colorImage,
   bwImage,
 }: ProjectCardProps) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <motion.article
       className="group"
-      whileHover={{ y: -6 }}
+      whileHover={shouldReduceMotion ? undefined : { y: -6 }}
       transition={{ type: "spring", stiffness: 250, damping: 22 }}
     >
-      <div className="relative aspect-[16/11] overflow-hidden rounded-3xl border border-black/10 bg-white shadow-[0_14px_45px_rgba(17,17,17,0.08)] transition-shadow duration-500 group-hover:shadow-[0_28px_70px_rgba(17,17,17,0.16)]">
-        <div className="absolute inset-0 scale-100 transition-transform duration-700 group-hover:scale-[1.03]">
+      <div className="relative aspect-[16/11] overflow-hidden rounded-3xl border border-black/10 bg-white shadow-[0_14px_45px_rgba(17,17,17,0.08)] transition-shadow duration-500 group-hover:shadow-[0_28px_70px_rgba(17,17,17,0.16)] motion-reduce:transition-none">
+        <div className="absolute inset-0 scale-100 transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none">
           <Image
             src={bwImage}
             alt={title}
             fill
-            className="object-cover opacity-100 transition-opacity duration-700 group-hover:opacity-0"
+            className="object-cover opacity-100 transition-opacity duration-700 group-hover:opacity-0 motion-reduce:transition-none"
             sizes="(min-width: 1024px) 48vw, 100vw"
             priority={false}
           />
@@ -43,7 +45,7 @@ export default function ProjectCard({
             src={colorImage}
             alt={title}
             fill
-            className="object-cover opacity-0 transition-opacity duration-700 group-hover:opacity-100"
+            className="object-cover opacity-0 transition-opacity duration-700 group-hover:opacity-100 motion-reduce:transition-none"
             sizes="(min-width: 1024px) 48vw, 100vw"
             priority={false}
           />

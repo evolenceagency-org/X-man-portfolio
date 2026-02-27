@@ -37,7 +37,7 @@ export default function AnimatedButton({
     "relative inline-flex items-center justify-center rounded-full bg-white px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.35em] text-black shadow-sm transition-colors";
 
   const underline = (
-    <span className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-black/60 transition-transform duration-300 group-hover:scale-x-100" />
+    <span className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-black/60 transition-transform duration-300 group-hover:scale-x-100 motion-reduce:transition-none" />
   );
 
   const content = (
